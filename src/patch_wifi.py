@@ -8,7 +8,7 @@ A network lists the logins ("AKMs") it takes: 1 = 802.1X, 2 = password (WPA2), 3
 iOS 6 knows 1 to 4, but where it picks one, the highest number wins. A WPA2/WPA3 network says {2, 8}: it picks 8, does not know it, and gives up
 before anything is sent. Now it picks among those it knows. A network with none of them (WPA3 only) is refused as before: the iPhone 6's
 Wi-Fi chip has no WPA3 either, with any iOS."""
-import gzip, hashlib, io, json, os, struct, sys, tarfile
+import hashlib, os, struct, sys, tarfile
 
 STOCK = "b8df50954dd5fa367eec86aea1997004b36c6619"
 PATH = "usr/sbin/wifid"
@@ -60,14 +60,10 @@ def patch(b):
 def into_overlay(stock, new, path):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
     import overlay
-    with tarfile.open(path) as t: files = {m.name: t.extractfile(m).read() for m in t}
-    man = json.loads(files.pop("manifest.json")); e, = [x for x in man["entries"] if x["p"] == PATH]
+    man, files = overlay.load(path); e, = [x for x in man["entries"] if x["p"] == PATH]
     k = e.get("blob", len(files)); d = overlay.make_delta(stock, new); assert overlay.apply_delta(stock, d) == new
     e.update(how="delta", src="ios6:" + PATH, h=hashlib.sha1(new).hexdigest(), s=len(new), blob=k); files["blobs/%d" % k] = d
-    with open(path + ".new", "wb") as f, gzip.GzipFile("", "wb", 6, f, 0) as z, tarfile.open(fileobj=z, mode="w") as o:
-        for name, b in [("manifest.json", json.dumps(man).encode()), *files.items()]:
-            ti = tarfile.TarInfo(name); ti.size = len(b); o.addfile(ti, io.BytesIO(b))
-    os.replace(path + ".new", path); print("%s: a difference of %d bytes" % (PATH, len(d)))
+    overlay.save(path, man, files); print("%s: a difference of %d bytes" % (PATH, len(d)))
 
 
 if __name__ == "__main__":
