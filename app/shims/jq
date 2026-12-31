@@ -1,0 +1,7 @@
+#!/bin/sh
+# stands in for jq in sshrd.sh, which makes two calls: pick the firmware with a version, then print its address
+case "$1" in
+-s) exec "$PYTHON" -I -c 'import json, sys; s = sys.stdin.read().strip(); print(json.loads(s)["url"] if s else "null")';;
+*) exec "$PYTHON" -I -c 'import json, re, sys
+v = re.search(r"\.version==\"([^\"]+)\"", sys.argv[1])[1]; print(next((json.dumps(f) for f in json.load(sys.stdin)["firmwares"] if f["version"] == v), ""))' "$1";;
+esac

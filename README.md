@@ -1,0 +1,93 @@
+
+# DoubleSix
+
+Runs **iOS 6.1.4** on an **iPhone 6** (iPhone7,2). The **iPhone 6 Plus** (iPhone7,1) is not supported.
+
+This repo carries only DoubleSix's own files and the differences from Apple's firmware. Your Mac downloads Apple's iOS 6.1.4 (iPhone5,1) and iOS 10.2.1 (iPhone7,2) itself and rebuilds the system from them. No Apple firmware is redistributed.
+
+## Requirements
+
+- A Mac (Intel or Apple silicon) with macOS 11 or newer and 15GB of free disk space
+- `DoubleSix.dmg` from [Releases](https://github.com/calvinkNT/DoubleSix/releases/latest)
+- [checkra1n](https://checkra.in)
+- A USB-A to Lightning cable
+
+## Installation
+
+Perform a backup before installation if you'd like, as **all data is erased**.
+
+### 1. Restore to iOS 12.5.8
+
+1. Turn off Find My iPhone
+2. Restore via iTunes/Finder
+3. Set the phone up over Wi-Fi
+4. Skip passcode and Apple ID
+5. Unlock, connect via USB, and trust computer
+
+### 2. Jailbreak with checkra1n
+
+Installing Cydia is not needed. Once checkra1n reboots your phone, wait a few moments for the checkra1n app to pop-up on your homescreen before proceeding with DoubleSix.
+
+### 3. Run DoubleSix
+
+1. Open `DoubleSix.dmg` and drag DoubleSix to Applications.
+2. Launch DoubleSix
+3. With the phone on, unlocked, trusted, and plugged in, press **Install** and follow the steps.
+
+If it stops mid-way, open DoubleSix again and choose the step it named under **Continue from Step**.
+
+### 4. Finish on-device
+
+1. Join Wi-Fi and [install certificates](http://tlsroot.litten.ca).
+2. For Siri, turn it on in Settings > General > Siri.
+3. For GPS, turn on Settings > Privacy > Location Services. The first fix outside can take 15 minutes to begin working.
+
+## Booting
+
+The boot is tethered: after every power-off, open DoubleSix and press **Just Boot**.
+
+Keep the `DoubleSix` folder in your home folder. It has the boot files and your phone's own Siri, push and GPS files, which only a restore to iOS 12 brings back. You can delete these files in the app in the menu bar or delete the `~/DoubleSix` folder. Deleting the folder will make the tool redownload required files once "Just Boot" is selected.
+
+## Functionality
+
+### Non-functional
+Cellular, iMessage/FaceTime/Apple sign-in, passcode (anything SEP-related), HDR photos
+
+### Functional
+
+-  GPU Acceleration
+-  Touch
+-  Home, Power, volume buttons, silent switch and vibration
+-  Gyroscope and Accelerometer
+-  Front & back cameras
+-  Flash
+-  Sound/Speakers
+-  Siri
+-  Wi-Fi
+-  Bluetooth pairing and Bluetooth LE accessories
+-  USB
+-  GPS, location over Wi-Fi, compass
+-  Push (the phone connects to APNS)
+
+Care was taken for tweak compatibility as well. The list of fully working tweaks that I've tested is quite long, and almost all of them had no issues other than minor UI bugs. Same with apps + games. If you encounter an issue with an app crashing or a tweak not functioning, please make an issue on GitHub and I'll resolve it.
+
+Unlike other Skeuse-related projects, the user is only left with Cydia installed after DoubleSix finishes.
+
+## License
+
+GPL-2.0-or-later (see `LICENSE`). Based on Skeuse by KiwiOnGit; contains no Apple firmware. `tweak/skeuse` and `src/skeuse/` hold unchanged Skeuse source files. The video player contains FFmpeg (LGPL-2.1-or-later).
+
+### Other people's programs
+
+DoubleSix doesn't redistribute Apple's firmware, Cydia or most of the tools it uses. Your Mac downloads them from where their authors publish them and checks each file:
+
+- Cydia, Cydia Substrate, PreferenceLoader and their packages (bash, tar, OpenSSL and others): [`files/packages.txt`](files/packages.txt)
+- The Mac tools (irecovery, img4tool, libimobiledevice and others): [`files/mactools.txt`](files/mactools.txt)
+
+What DoubleSix does include is listed with its license in [`app/NOTICE.txt`](app/NOTICE.txt). The license texts are in [`licenses/`](licenses). The source code of FFmpeg and pylzss (both LGPL) is in [`sources/`](sources).
+
+## Attribution
+
+**KiwiOnGit**: [Skeuse](https://github.com/KiwiOnGit/Skeuse)
+
+**nickshanks347**: Skeuse's iPhone 6S port

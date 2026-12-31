@@ -1,0 +1,16 @@
+Origin: DoubleSix
+Label: DoubleSix
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm
+Components: main
+Description: Updates for DoubleSix, iOS 6 on the iPhone 6
+MD5Sum:
+ 51b6c42ee985b8963cd3bd7180c2ab5d 870 Packages
+ 3cc7d1b6fe0541d020b72666b4b56189 541 Packages.gz
+ 6ef8e2be90b768f879edd8ac599a5b6a 614 Packages.bz2
+SHA256:
+ b632a0a0a386a428a635253956215c29e883d75ae6f0cd8076ea2ebe8b1027c8 870 Packages
+ 561bff4d9b26ea0309d8b77f0952bdf86d02a6a5575ec0b9e15c66b6ddba3815 541 Packages.gz
+ 6febacb514414a59db976b5a532ef776e059ba59a2806372234c7daeba225542 614 Packages.bz2

@@ -1,0 +1,4 @@
+#!/bin/sh
+# stands in for GNU tar in sshrd.sh, which calls: gtar -x --no-overwrite-dir -f ARCHIVE -C FOLDER
+[ "$1 $2 $3 $5" = "-x --no-overwrite-dir -f -C" ] || { echo "gtar: only the call sshrd.sh makes" >&2; exit 1; }
+exec /usr/bin/tar -xpf "$4" -C "$6"

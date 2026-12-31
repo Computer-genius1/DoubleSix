@@ -1,0 +1,23 @@
+Package: com.doublesix.appsize
+Name: DoubleSix
+Version: 1.0
+Architecture: iphoneos-arm
+Depends: mobilesubstrate, preferenceloader, firmware (>= 6.0), firmware (<< 7.0), cy+model.iphone (>= 7.2), cy+model.iphone (<< 7.3)
+Provides: com.skeuse.appsize
+Replaces: com.skeuse.appsize
+Conflicts: com.skeuse.appsize
+Section: Tweaks
+Priority: optional
+Maintainer: calvinkNT
+Author: calvinkNT
+Installed-Size: 300
+Description: Makes iOS 6 fit the iPhone 6
+ Makes iOS 6 fit the iPhone 6.
+ Do not uninstall
+ Contains code from Skeuse by KiwiOnGit (GPL-2.0-or-later)
+Depiction: http://calvinkNT.github.io/DoubleSix/repo/depiction/index.html?689bb143
+Filename: ./debs/com.doublesix.appsize_1.0_iphoneos-arm.deb
+Size: 203916
+MD5sum: 73ee06856bf441e53077df474a56e54d
+SHA1: 34e8b90af28ec895a5f1e7f482debd47118d697e
+SHA256: 98149757429bae75c5869469cc022444fd390a92cf2bdea17adff6446dac03b2

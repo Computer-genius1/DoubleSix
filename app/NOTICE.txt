@@ -1,0 +1,26 @@
+DoubleSix is free software under the GNU General Public License, version 2 or later (see LICENSE).
+Source, for this version too: https://github.com/calvinkNT/DoubleSix
+
+It is based on Skeuse by KiwiOnGit (GPL-2.0-or-later): https://github.com/KiwiOnGit/Skeuse
+
+INCLUDED
+Each keeps its own licence. The texts are in the licenses folder or next to the program.
+
+  FFmpeg 4.4.4 (LGPL-2.1-or-later), in the iOS 6 video player. https://ffmpeg.org
+    Its unchanged source is sources/ffmpeg-4.4.4.tar.xz in DoubleSix's source; src/build.sh there builds the player.
+  gaster by 0x7ff (Apache-2.0). https://github.com/0x7ff/gaster
+  sshrd.sh and the boot logo from SSHRD_Script by Nathan and others (BSD-3-Clause, SSHRD_Script/LICENSE). https://github.com/verygenericname/SSHRD_Script
+  Python (Python Software Foundation License), built by https://github.com/astral-sh/python-build-standalone
+    It contains OpenSSL, SQLite, libffi, libedit, ncurses, mpdecimal, expat, bzip2, liblzma, libuuid, zlib and zstd: licenses/python.
+  Python packages from https://pypi.org:
+    numpy (BSD-3-Clause; contains OpenBLAS and the GCC runtime library, GPL-3.0 with the GCC Runtime Library Exception), zstandard (BSD-3-Clause), click (BSD-3-Clause), asn1 (BSD),
+    pillow (MIT-CMU; this software is based in part on the work of the Independent JPEG Group), pyimg4 (MIT), apple-compress (MIT), loguru (MIT), pycryptodome (BSD-2-Clause and public domain)
+    pylzss 0.3.9 (LGPL-3.0). Its unchanged source is sources/pylzss-0.3.9.tar.gz in DoubleSix's source.
+
+NOT INCLUDED
+Your Mac downloads these from where their authors publish them, and checks each file:
+
+  Apple's firmware, from Apple.
+  Cydia, Cydia Substrate, PreferenceLoader and the packages they need, from saurik's and BigBoss's servers (list: files/packages.txt).
+    13 of their files are changed on your Mac to run on this phone. DoubleSix includes only the differences; Skeuse's tools/build_jb_bootstrap.py and src/port/build_cydia.py make them.
+  The Mac tools irecovery, pzb, KPlooshFinder and iBoot64Patcher from SSHRD_Script, and img4, img4tool, kerneldiff, sshpass and libimobiledevice from Legacy iOS Kit by LukeZGD (list: files/mactools.txt).

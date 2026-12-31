@@ -1,0 +1,8 @@
+work/
+bin/
+__pycache__/
+.DS_Store
+tweak/out/
+src/out/
+app/out/
+app/cache/
