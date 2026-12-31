@@ -29,7 +29,8 @@ index = []
 for n in sorted(os.listdir(DEBS)):
     if not n.endswith(".deb"): continue
     p = os.path.join(DEBS, n); b = read(p); fields = subprocess.check_output(["dpkg-deb", "-f", p], text=True).strip()
-    index.append(f"{fields}\nDepiction: {site}depiction/index.html?{tag}\nFilename: ./debs/{n}\nSize: {len(b)}\nMD5sum: {hashlib.md5(b).hexdigest()}\nSHA1: {hashlib.sha1(b).hexdigest()}\nSHA256: {hashlib.sha256(b).hexdigest()}\n")
+    page = f"\nDepiction: {site}depiction/index.html?{tag}" if n.startswith("com.doublesix.") else ""   # the pages are about DoubleSix only
+    index.append(f"{fields}{page}\nFilename: ./debs/{n}\nSize: {len(b)}\nMD5sum: {hashlib.md5(b).hexdigest()}\nSHA1: {hashlib.sha1(b).hexdigest()}\nSHA256: {hashlib.sha256(b).hexdigest()}\n")
 packages = "\n".join(index).encode()
 files = {"Packages": packages, "Packages.gz": gzip.compress(packages, 9, mtime=0), "Packages.bz2": bz2.compress(packages)}
 for n, b in files.items(): write(n, b)

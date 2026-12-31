@@ -1,0 +1,11 @@
+Package: co.calvink19.imsgpatcher
+Name: iMessage Patcher
+Version: 1.0
+Architecture: iphoneos-arm
+Depends: firmware (= 6.1.4), cy+model.iphone (= 7.2), sed, grep
+Section: Tweaks
+Priority: optional
+Maintainer: calvinkNT
+Author: calvinkNT
+Installed-Size: 8
+Description: Disables SMS so the switch in the Settings app won't glitch out when trying to enable iMessage.
