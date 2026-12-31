@@ -64,7 +64,7 @@ Cellular, passcode (anything SEP-related), HDR photos
 -  Flash
 -  Sound/Speakers
 -  Siri
--  Wi-Fi
+-  Wi-Fi, including networks in WPA2/WPA3 mixed mode (see [Wi-Fi networks](#wi-fi-networks))
 -  Bluetooth pairing and Bluetooth LE accessories
 -  USB
 -  GPS, location over Wi-Fi, compass
@@ -73,6 +73,20 @@ Cellular, passcode (anything SEP-related), HDR photos
 Care was taken for tweak compatibility as well. The list of fully working tweaks that I've tested is quite long, and almost all of them had no issues other than minor UI bugs. Same with apps + games. If you encounter an issue with an app crashing or a tweak not functioning, please make an issue on GitHub and I'll resolve it.
 
 Unlike other Skeuse-related projects, the user is only left with Cydia installed after DoubleSix finishes.
+
+### Wi-Fi networks
+
+iOS 6 refuses a network as soon as it offers a kind of login newer than WPA2, even when WPA2 is offered too. The installer patches `/usr/sbin/wifid` so that it picks the newest login it knows instead ([`src/patch_wifi.py`](src/patch_wifi.py)). This is checked on Apple's code in an emulator (`tools/test_wifi.py`), not yet on a phone.
+
+| Router setting | Works |
+| --- | --- |
+| WPA2, WPA/WPA2 | Yes, as before |
+| WPA2/WPA3 mixed (also called "transition"), WPA2 with 802.11r | Yes |
+| WPA3 only | No. The iPhone 6's Wi-Fi chip has no WPA3, with any version of iOS |
+| "Protected Management Frames" (802.11w): required | No. Set it to optional |
+| 6GHz | No. The iPhone 6 has 2.4GHz and 5GHz only |
+
+If your router is set to WPA3 only, choose the mixed mode, or turn on a guest network with WPA2.
 
 ## License
 
