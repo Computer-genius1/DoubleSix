@@ -53,9 +53,11 @@ mac_tools() {
     done < "$FILES/mactools.txt"
 }
 cydia_packages() {
-    [ ! -f "$DL/packages/all" ] || return 0
+    local sum url missing=""
+    [ -f "$DL/packages/all" ] || missing=1
+    while read -r sum url; do [ -f "$DL/packages/${url##*/}" ] || missing=1; done < "$FILES/packages.txt"   # also what a newer DoubleSix added to the list
+    [ -n "$missing" ] || return 0
     echo "Fetching Cydia and its packages"
-    local sum url
     while read -r sum url; do fetch_file "$url" "$DL/packages/${url##*/}" "$sum"; done < "$FILES/packages.txt"
     touch "$DL/packages/all"
 }
@@ -157,6 +159,7 @@ build() {
     downloaded || die "firmware not downloaded yet. Run ./doublesix.sh and choose 1"
     room 7 2
     deps
+    cydia_packages
     decrypt6
     local M6 M10
     M6=$(attach_ro "$DL/ios6_rootfs.dmg" "$WORK/mnt_ios6" off)   # off: some files are readable by their owner only
