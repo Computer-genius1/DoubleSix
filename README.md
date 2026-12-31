@@ -8,6 +8,7 @@ This repo carries only DoubleSix's own files and the differences from Apple's fi
 ## Requirements
 
 - A Mac (Intel or Apple silicon) with macOS 11 or newer and 15GB of free disk space
+  - 15GB disk space is only required for installation. After installation, all unneeded files are deleted
 - `DoubleSix.dmg` from [Releases](https://github.com/calvinkNT/DoubleSix/releases/latest)
 - [checkra1n](https://checkra.in)
 - A USB-A to Lightning cable
@@ -46,12 +47,12 @@ If it stops mid-way, open DoubleSix again and choose the step it named under **C
 
 The boot is tethered: after every power-off, open DoubleSix and press **Just Boot**.
 
-Keep the `DoubleSix` folder in your home folder. It has the boot files and your phone's own Siri, push and GPS files, which only a restore to iOS 12 brings back. You can delete these files in the app in the menu bar or delete the `~/DoubleSix` folder. Deleting the folder will make the tool redownload required files once "Just Boot" is selected.
+Keep the `DoubleSix` folder in your home folder. It has the boot files and your phone's own Siri, push and GPS files, which only a restore to iOS 12 brings back. You can delete the boot files in the app in the menu bar. Deleting the `~/DoubleSix` folder or the boot files will make the tool redownload the boot files once "Just Boot" is selected.
 
 ## Functionality
 
 ### Non-functional
-Cellular, iMessage/FaceTime/Apple sign-in, passcode (anything SEP-related), HDR photos
+Cellular, passcode (anything SEP-related), HDR photos
 
 ### Functional
 
@@ -79,8 +80,9 @@ GPL-2.0-or-later (see `LICENSE`). Based on Skeuse by KiwiOnGit; contains no Appl
 
 ### Other people's programs
 
-DoubleSix doesn't redistribute Apple's firmware, Cydia or most of the tools it uses. Your Mac downloads them from where their authors publish them and checks each file:
+DoubleSix doesn't redistribute Apple's firmware, Cydia or most of the tools it uses.
 
+Downloaded files:
 - Cydia, Cydia Substrate, PreferenceLoader and their packages (bash, tar, OpenSSL and others): [`files/packages.txt`](files/packages.txt)
 - The Mac tools (irecovery, img4tool, libimobiledevice and others): [`files/mactools.txt`](files/mactools.txt)
 
