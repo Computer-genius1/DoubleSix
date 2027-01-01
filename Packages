@@ -1,3 +1,21 @@
+Package: com.doublesix.appstorefix
+Name: App Store Fix for DoubleSix (beta)
+Version: 1.0~beta1
+Architecture: iphoneos-arm
+Depends: firmware (= 6.1.4), cy+model.iphone (= 7.2), mobilesubstrate (>= 0.9.5000), preferenceloader
+Conflicts: com.victorlobe.appstorefix, com.skyglow.itunesstorex, net.nekokawa.appstorefix, net.nekokawa.storeetcfix, net.nekokawa.storeloginfix, net.nekokawa.storesslfix
+Replaces: com.victorlobe.appstorefix
+Section: Tweaks
+Priority: optional
+Maintainer: DoubleSix
+Author: Victor Lobe, changed by DoubleSix
+Description: PRE-RELEASE, for testing only. Tries to make the App Store work again on iOS 6, with Apple's servers only. Sign in with a spare Apple ID. Needs the newer certificates from tlsroot.litten.ca. Based on AppStoreFix 3.3 by Victor Lobe.
+Filename: ./debs/com.doublesix.appstorefix_1.0-beta1_iphoneos-arm.deb
+Size: 45412
+MD5sum: 07aff74917fbd0a962c1efe7a8f053a3
+SHA1: cc5ac190fc0832f274bbe4571675c605b4ab6c98
+SHA256: 8a4ef661c43233166107b196b58bfb237699cbd7b1dc97012561939c56e06dfd
+
 Package: com.doublesix.web
 Name: DoubleSix Web (beta)
 Version: 1.1~beta1
