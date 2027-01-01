@@ -7,10 +7,10 @@ Architectures: iphoneos-arm
 Components: main
 Description: Test versions for DoubleSix, iOS 6 on the iPhone 6
 MD5Sum:
- ec22af21df4859b9e70a3f928b916971 1679 Packages
- e765300447bba29f64f99afe9b428c92 866 Packages.gz
- 544c43f5ddcb99f07faa405b3f6ca28c 977 Packages.bz2
+ baf40c3ca69491bd093f4a19313cfbc4 1626 Packages
+ f6b8a5d64aac899ca798f89a00e08023 841 Packages.gz
+ 5a3e3847b74e60ad93cf71cf6072e080 935 Packages.bz2
 SHA256:
- 0e779327bd1fd88f584dfe6c8f0fbdc0db62b3493ac75727ec84ac3160eb0fd9 1679 Packages
- cb07c38e83da06f72276238a32a48b0fdbd4d10cc41f5f8699be5b8835dffcec 866 Packages.gz
- f9f88c68b3568fcd07007eeda3bf54a653d607d1d698c8124f8cffdefd0610e9 977 Packages.bz2
+ 87966cdeb762ecb71eee4159fe9791d2ce793ae27f09fc276692dec8954b9afc 1626 Packages
+ 7c46013c75a6854851356471666b27d81e9fcc00c7b8f7fadb37be44311e4533 841 Packages.gz
+ 2a88807af5466029410d0118f7d913c074381ebeb6c0604b4e5187c739e45ff5 935 Packages.bz2
