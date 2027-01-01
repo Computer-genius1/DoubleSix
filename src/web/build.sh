@@ -1,5 +1,5 @@
 #!/bin/bash
-# build.sh: makes out/com.doublesix.web_*.deb on a Mac with Xcode, dpkg and Python 3 with Pillow. Nothing of Apple's goes in.
+# build.sh: makes out/com.doublesix.web_*.deb on a Mac with Xcode and Python 3 with Pillow. Nothing of Apple's goes in.
 set -euo pipefail; cd "$(dirname "$0")"; W=$PWD/work; D=$W/deb; A=$D/Applications/DoubleSixWeb.app; rm -rf ./work/deb ./work/o ./out; mkdir -p "$A" "$W/o" "$D/DEBIAN" out
 get() { [ -f "$W/$1" ] || curl -sSL --fail --retry 3 -o "$W/$1" "$2"; echo "$3  $W/$1" | shasum -a 256 -c --quiet; }
 get curl.tar.gz https://github.com/curl/curl/releases/download/curl-8_11_1/curl-8.11.1.tar.gz a889ac9dbba3644271bd9d1302b5c22a088893719b72be3487bc3d401e5c4e80
@@ -29,4 +29,4 @@ cp Info.plist fonts.txt srgb.icc "$W/icu/source/data/in/icudt57l.dat" "$W/certif
 cp control "$D/DEBIAN/"; echo "Installed-Size: $(du -sk "$A" | cut -f1)" >> "$D/DEBIAN/control"; cp scripts.sh "$D/DEBIAN/postinst"; cp scripts.sh "$D/DEBIAN/prerm"
 find "$D" -type d -exec chmod 755 {} +; find "$D" -type f -exec chmod 644 {} +; chmod 755 "$D/DEBIAN/postinst" "$D/DEBIAN/prerm" "$A/DoubleSixWeb" "$A/doublesix_web"
 bash test_scripts.sh; if grep -rlF "$W" "$D"; then echo "names the builder's folder"; exit 1; fi
-dpkg-deb -Zgzip --root-owner-group -b "$D" "out/com.doublesix.web_$(sed -n 's/^Version: //p' control)_iphoneos-arm.deb"
+python3 -I deb.py "$D" "out/com.doublesix.web_$(sed -n 's/^Version: //p' control)_iphoneos-arm.deb"

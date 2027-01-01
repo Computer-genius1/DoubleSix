@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install -q dpkg && pip install -q pillow
+      - run: pip install -q pillow
       - run: bash src/web/build.sh
       - run: shasum -a 256 src/web/out/*.deb && ls -l src/web/out src/web/work/deb/Applications/DoubleSixWeb.app
       - uses: actions/upload-artifact@v4
