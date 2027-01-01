@@ -1,16 +1,16 @@
 Package: com.doublesix.web
-Name: DoubleSix Web (test)
-Version: 0.1
+Name: DoubleSix Web (beta)
+Version: 1.1~beta1
 Architecture: iphoneos-arm
 Depends: firmware (= 6.1.4), cy+model.iphone (= 7.2)
 Section: Applications
 Priority: optional
 Maintainer: DoubleSix
 Author: DoubleSix
-Description: A test: web pages drawn by iOS 10's web engine, on iOS 6. It changes nothing in Safari.
+Description: PRE-RELEASE, for testing only. Web pages drawn by iOS 10's web engine, on iOS 6. Expect crashes and sites that look wrong. It changes nothing in Safari.
 Installed-Size: 26380
-Filename: ./debs/com.doublesix.web_0.1_iphoneos-arm.deb
-Size: 10717494
-MD5sum: fad95d8cc6a6f46b5bf78f4bddabf738
-SHA1: 156791afc5da8bcce5a8ff1a19543f9875f81c19
-SHA256: 17b4160e6b5caa7f840cd108fe1151cf275de5aa9889feea7a7131bdb54e28e5
+Filename: ./debs/com.doublesix.web_1.1-beta1_iphoneos-arm.deb
+Size: 10717488
+MD5sum: 357c6c5911025c2eac9001bd2a2423df
+SHA1: 662465ca63ac40aff23d66770f70103c8b39f920
+SHA256: ff1b6cbb2834d85b9b4f9170d136eb20cc5854bed9970b8629219136d6f8481d
