@@ -1,0 +1,16 @@
+Origin: DoubleSix tests
+Label: DoubleSix tests
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm
+Components: main
+Description: Test versions for DoubleSix, iOS 6 on the iPhone 6
+MD5Sum:
+ 5c29630d3bafc3b85bc25e458b907ccc 583 Packages
+ d277346d2dbebae3d830eb0f3872651c 416 Packages.gz
+ a2ed528d154e25d2d1ac00f7d051dd32 453 Packages.bz2
+SHA256:
+ f9c41c216d8af5dc2880e4dfbffe845fa3dda60fb8ea7e3d6e6589893ab2d88a 583 Packages
+ 71b4b58b16b6c010278c1f539ca45d90db31296a101ee2675e5af74365a3be82 416 Packages.gz
+ d7b5430420ad354c4ab8593f0d98835e802a4ee5bf052e5d14a9d4867c2cef93 453 Packages.bz2
