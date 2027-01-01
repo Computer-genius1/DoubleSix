@@ -11,11 +11,40 @@ index 62ff6e8..db99a61 100644
  static const double ASFXCoreFoundationVersionIOS7 = 847.20;
  
  
+diff --git a/ASFXLog.h b/ASFXLog.h
+index 718ea43..62b1f78 100644
+--- a/ASFXLog.h
++++ b/ASFXLog.h
+@@ -10,3 +10,7 @@ FOUNDATION_EXPORT NSString *ASFXStoreErrorSummary(NSData *body);
+ FOUNDATION_EXPORT void ASFXInstallDebugLog(void);
+ FOUNDATION_EXPORT BOOL ASFXDebugLogEnabled(void);
+ FOUNDATION_EXPORT void ASFXWriteDebugLog(NSString *format, ...) NS_FORMAT_FUNCTION(1, 2);
++
++FOUNDATION_EXPORT NSString *ASFXHidePrivateData(NSString *text);
++FOUNDATION_EXPORT void ASFXReportLine(NSString *line);
++FOUNDATION_EXPORT void ASFXInstallReport(void);
 diff --git a/ASFXLog.m b/ASFXLog.m
-index 56884b9..632d258 100644
+index 56884b9..f679624 100644
 --- a/ASFXLog.m
 +++ b/ASFXLog.m
-@@ -216,6 +216,6 @@ void ASFXInstallDebugLog(void) {
+@@ -26,7 +26,7 @@ static NSString *ASFXReplace(NSString *text, NSString *pattern, NSString *replac
+     return [regex stringByReplacingMatchesInString:text options:0 range:NSMakeRange(0, [text length]) withTemplate:replacement];
+ }
+ 
+-static NSString *ASFXHidePrivateData(NSString *text) {
++NSString *ASFXHidePrivateData(NSString *text) {
+     text = ASFXReplace(text,
+         @"([?&;](?!(?:id|ids|mt|media|entity|cc|l|genreId|popId|submit|clientApplication|salableAdamId|appExtVrsId|productType|version)=)[^=&?;\\s\"]+=)[^&;\\s\"<>]*",
+         @"$1***");
+@@ -127,6 +127,7 @@ void ASFXLog(NSString *format, ...) {
+     va_end(arguments);
+ 
+     NSLog(@"[AppStoreFix] %@", message);
++    ASFXReportLine(message);
+     if (ASFXLogEnabled) ASFXAppendToLog(message);
+ }
+ 
+@@ -216,6 +217,6 @@ void ASFXInstallDebugLog(void) {
      ASFXReloadLogSetting();
      [NSURLProtocol registerClass:[ASFXRequestLogger class]];
      CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), NULL, ASFXLogSettingChanged,
@@ -36,6 +65,90 @@ index a142e38..e38f771 100644
                                                 encoding:NSUTF8StringEncoding
                                                    error:NULL];
      name = [name stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+diff --git a/ASFXReport.m b/ASFXReport.m
+new file mode 100644
+index 0000000..ec5d91d
+--- /dev/null
++++ b/ASFXReport.m
+@@ -0,0 +1,78 @@
++// DoubleSix: for the test versions. 12 seconds after the App Store opens it shows what worked and what failed, to take a picture of.
++// The Store's background service cannot show anything, so it leaves its part in a file.
++#import "ASFXLog.h"
++#import "ASFXStoreCompatibility.h"
++#import <objc/message.h>
++#import <errno.h>
++#import <signal.h>
++#import <sys/stat.h>
++#import <unistd.h>
++
++static NSString *const ASFXServiceReport = @"/var/mobile/Library/AppStoreFix/service.plist";
++static NSMutableArray *ASFXLines;
++static NSMutableArray *ASFXTests;
++
++static BOOL ASFXIsService(void) { return [[[NSProcessInfo processInfo] processName] isEqualToString:@"itunesstored"]; }
++
++static void ASFXSaveService(void) {   // with ASFXLines locked
++    mkdir("/var/mobile/Library/AppStoreFix", 0755);
++    [[NSDictionary dictionaryWithObjectsAndKeys:[NSNumber numberWithInt:getpid()], @"pid", @ASFX_VERSION, @"version", ASFXLines, @"lines", nil] writeToFile:ASFXServiceReport atomically:YES];
++}
++
++void ASFXReportLine(NSString *line) {
++    line = ASFXHidePrivateData(line);
++    if (line == nil || ASFXLines == nil) return;
++    if ([line length] > 150) line = [[line substringToIndex:150] stringByAppendingString:@"..."];
++    @synchronized(ASFXLines) {
++        if ([ASFXLines containsObject:line]) return;
++        [ASFXLines addObject:line];
++        if ([ASFXLines count] > 7) [ASFXLines removeObjectAtIndex:3];   // the first ones say how it began
++        if (ASFXIsService()) ASFXSaveService();
++    }
++}
++
++static void ASFXTest(NSString *name, NSString *address) {
++    dispatch_async(dispatch_get_global_queue(0, 0), ^{
++        NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:address] cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:9];
++        NSHTTPURLResponse *response = nil;
++        NSError *error = nil;
++        NSData *data = [NSURLConnection sendSynchronousRequest:request returningResponse:&response error:&error];
++        NSString *result = data != nil ? [NSString stringWithFormat:@"OK %ld, %lu bytes", (long)[response statusCode], (unsigned long)[data length]] : [NSString stringWithFormat:@"FAILED %@ %ld", [error domain], (long)[error code]];
++        @synchronized(ASFXTests) { [ASFXTests addObject:[NSString stringWithFormat:@"%@: %@", name, result]]; }
++    });
++}
++
++static NSString *ASFXReportText(void) {
++    NSMutableString *text = [NSMutableString string];
++    @synchronized(ASFXTests) { [text appendFormat:@"%@\n", [ASFXTests count] != 0 ? [ASFXTests componentsJoinedByString:@"\n"] : @"no test finished"]; }
++    [text appendFormat:@"Date: %@\n", [NSDate date]];
++    NSDictionary *service = [NSDictionary dictionaryWithContentsOfFile:ASFXServiceReport];
++    int pid = [[service objectForKey:@"pid"] intValue];
++    BOOL running = pid > 0 && (kill(pid, 0) == 0 || errno == EPERM);
++    [text appendFormat:@"\nSERVICE: %@\n", service == nil ? @"tweak NOT LOADED" : [NSString stringWithFormat:@"%@, %@", [service objectForKey:@"version"], running ? @"running" : @"ended"]];
++    for (NSString *line in [service objectForKey:@"lines"]) [text appendFormat:@"- %@\n", line];
++    [text appendString:@"\nAPP:\n"];
++    @synchronized(ASFXLines) { for (NSString *line in ASFXLines) [text appendFormat:@"- %@\n", line]; }
++    return text;
++}
++
++static void ASFXAppStarted(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef info) {
++    if (ASFXPreferenceEnabled(@"HideReport")) return;
++    ASFXTest(@"Internet", @"http://captive.apple.com/hotspot-detect.html");
++    ASFXTest(@"Setup list", @"https://init.itunes.apple.com/bag.xml?ix=2");
++    ASFXTest(@"Store", @"https://itunes.apple.com/WebObjects/MZStore.woa/wa/viewGrouping?id=25204&mt=8");
++    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 12 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
++        Class alertClass = NSClassFromString(@"UIAlertView");
++        id alert = ((id (*)(id, SEL, id, id, id, id, id))objc_msgSend)([alertClass alloc], NSSelectorFromString(@"initWithTitle:message:delegate:cancelButtonTitle:otherButtonTitles:"),
++            [NSString stringWithFormat:@"App Store Fix %@", @ASFX_VERSION], ASFXReportText(), nil, @"Close", nil);
++        ((void (*)(id, SEL))objc_msgSend)(alert, NSSelectorFromString(@"show"));
++    });
++}
++
++void ASFXInstallReport(void) {
++    ASFXLines = [[NSMutableArray alloc] init];
++    ASFXTests = [[NSMutableArray alloc] init];
++    if (ASFXIsService()) { @synchronized(ASFXLines) { ASFXSaveService(); } return; }
++    if (![[[NSBundle mainBundle] bundleIdentifier] isEqualToString:@"com.apple.AppStore"]) return;
++    CFNotificationCenterAddObserver(CFNotificationCenterGetLocalCenter(), NULL, ASFXAppStarted, CFSTR("UIApplicationDidFinishLaunchingNotification"), NULL, CFNotificationSuspensionBehaviorDeliverImmediately);
++}
 diff --git a/ASFXStoreCompatibility.h b/ASFXStoreCompatibility.h
 index 67526a0..daff6f4 100644
 --- a/ASFXStoreCompatibility.h
@@ -171,7 +284,7 @@ index 896b853..cefcaab 100644
 +    return result;
  }
 diff --git a/Tweak.x b/Tweak.x
-index 79407d7..dc6a7b3 100644
+index 79407d7..ad04d29 100644
 --- a/Tweak.x
 +++ b/Tweak.x
 @@ -8,6 +8,40 @@
@@ -215,7 +328,11 @@ index 79407d7..dc6a7b3 100644
  static OSStatus (*ASFXOriginalSSLHandshake)(SSLContextRef context);
  
  static OSStatus ASFXSSLHandshake(SSLContextRef context) {
-@@ -83,6 +117,7 @@ static NSURLRequest *ASFXFinalRewrite(NSURLRequest *request) {
+@@ -80,9 +114,11 @@ static NSURLRequest *ASFXFinalRewrite(NSURLRequest *request) {
+ @end
+ 
+ %ctor {
++    ASFXInstallReport();
      [ASFXBootstrapBridge install];
      [ASFXLoginRelay install];
      ASFXInstallDebugLog();
@@ -223,7 +340,23 @@ index 79407d7..dc6a7b3 100644
      MSHookFunction((void *)SSLHandshake,
                     (void *)ASFXSSLHandshake,
                     (void **)&ASFXOriginalSSLHandshake);
-@@ -302,21 +337,53 @@ static void ASFXLogPageResponse(NSURLResponse *response) {
+@@ -151,6 +187,7 @@ static NSURLRequest *ASFXFinalRewrite(NSURLRequest *request) {
+ 
+ - (void)connection:(NSURLConnection *)connection didFailWithError:(NSError *)error {
+     ASFXDebugLog(@"%@ connection failed: %@", [self class], ASFXErrorSummary(error));
++    ASFXReportLine([NSString stringWithFormat:@"%@ connection: %@ %ld %@", [self class], [error domain], (long)[error code], [[[error userInfo] objectForKey:@"NSErrorFailingURLKey"] host]]);
+     %orig;
+ }
+ 
+@@ -160,6 +197,7 @@ static NSURLRequest *ASFXFinalRewrite(NSURLRequest *request) {
+ 
+ - (void)setError:(NSError *)error {
+     if (error != nil) ASFXDebugLog(@"%@ error: %@", [self class], ASFXErrorSummary(error));
++    if (error != nil) ASFXReportLine([NSString stringWithFormat:@"%@: %@ %ld", [self class], [error domain], (long)[error code]]);
+     %orig;
+ }
+ 
+@@ -302,21 +340,53 @@ static void ASFXLogPageResponse(NSURLResponse *response) {
  
  %end
  

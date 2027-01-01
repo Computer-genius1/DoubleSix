@@ -1,6 +1,6 @@
 Package: com.doublesix.appstorefix
 Name: App Store Fix for DoubleSix (beta)
-Version: 1.0~beta3
+Version: 1.0~beta4
 Architecture: iphoneos-arm
 Depends: firmware (= 6.1.4), cy+model.iphone (= 7.2), mobilesubstrate (>= 0.9.5000), preferenceloader
 Conflicts: com.victorlobe.appstorefix, com.skyglow.itunesstorex, net.nekokawa.appstorefix, net.nekokawa.storeetcfix, net.nekokawa.storeloginfix, net.nekokawa.storesslfix

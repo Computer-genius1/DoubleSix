@@ -15,7 +15,7 @@ mkdir "$W/job"; bash test_storejob.sh "$W/job"
 printf '#include <objc/runtime.h>\n#include <objc/message.h>\nvoid MSHookFunction(void *, void *, void **);\nvoid MSHookMessageEx(Class, SEL, IMP, IMP *);\n' > "$W/inc/substrate.h"
 perl "$W/logos/bin/logos.pl" "$S/Tweak.x" > "$S/Tweak.m"
 SDK=$(xcrun --sdk iphoneos --show-sdk-path); O=()
-for f in Tweak ASFXBootstrapBridge ASFXLoginRelay ASFXStoreCompatibility ASFXLog; do
+for f in Tweak ASFXBootstrapBridge ASFXLoginRelay ASFXStoreCompatibility ASFXLog ASFXReport; do
     xcrun clang -target armv7s-apple-ios6.0 -marm -isysroot "$SDK" -Wno-incompatible-sysroot -Os -fobjc-arc -fblocks -fno-stack-protector -ffile-prefix-map="$W"=. -w -I"$W/inc" -I"$S" -DASFX_VERSION="\"$(sed -n 's/^Version: //p' control)\"" -c "$S/$f.m" -o "$W/o/$f.o"; O+=("$W/o/$f.o"); done
 NM="xcrun nm" python3 -I ../web/stub.py armv7s "$(IFS=,; echo "${O[*]}")" "$W/stubs"
 xcrun ld -dylib -arch armv7s -platform_version ios 6.0 6.0 -bind_at_load -install_name /Library/MobileSubstrate/DynamicLibraries/DoubleSixStore.dylib -o "$T/DoubleSixStore.dylib" "${O[@]}" "$W"/stubs/*.tbd
