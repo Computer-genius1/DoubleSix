@@ -29,4 +29,4 @@ cp Info.plist fonts.txt srgb.icc "$W/icu/source/data/in/icudt57l.dat" "$W/certif
 cp control "$D/DEBIAN/"; echo "Installed-Size: $(du -sk "$A" | cut -f1)" >> "$D/DEBIAN/control"; cp scripts.sh "$D/DEBIAN/postinst"; cp scripts.sh "$D/DEBIAN/prerm"
 find "$D" -type d -exec chmod 755 {} +; find "$D" -type f -exec chmod 644 {} +; chmod 755 "$D/DEBIAN/postinst" "$D/DEBIAN/prerm" "$A/DoubleSixWeb" "$A/doublesix_web"
 bash test_scripts.sh; if grep -rlF "$W" "$D"; then echo "names the builder's folder"; exit 1; fi
-python3 -I deb.py "$D" "out/com.doublesix.web_$(sed -n 's/^Version: //p' control)_iphoneos-arm.deb"
+python3 -I deb.py "$D" "out/com.doublesix.web_$(sed -n 's/^Version: //p' control | tr '~' -)_iphoneos-arm.deb"
