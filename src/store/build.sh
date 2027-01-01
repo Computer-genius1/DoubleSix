@@ -19,5 +19,6 @@ codesign -f -s - "$T/DoubleSixStore.dylib"; cp filter.plist "$T/DoubleSixStore.p
 cp control "$D/DEBIAN/"; cp postinst "$D/DEBIAN/"; cp postinst "$D/DEBIAN/postrm"; mkdir -p "$D/usr/share/doc/com.doublesix.appstorefix"; cp licence.txt "$D/usr/share/doc/com.doublesix.appstorefix/"
 find "$D" -type d -exec chmod 755 {} +; find "$D" -type f -exec chmod 644 {} +; chmod 755 "$D/DEBIAN/postinst" "$D/DEBIAN/postrm" "$T/DoubleSixStore.dylib"
 if grep -rlF "$W" "$D"; then echo "names the builder's folder"; exit 1; fi
-if grep -raE '160\.251\.|/etc/hosts' "$D"; then echo "still uses the other server"; exit 1; fi
+# (the debug log reads /etc/hosts, to tell of other tweaks' redirects; nothing may write it)
+if grep -rlaF '160.251.' "$D" || grep -rl hosts "$D/DEBIAN"; then echo "still uses the other server"; exit 1; fi
 python3 -I ../web/deb.py "$D" "out/com.doublesix.appstorefix_$(sed -n 's/^Version: //p' control | tr '~' -)_iphoneos-arm.deb"
