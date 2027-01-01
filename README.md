@@ -84,7 +84,7 @@ Veteris is made and run by other people. DoubleSix has no part in what it offers
 
 ### Wi-Fi networks
 
-iOS 6 refuses a network as soon as it offers a kind of login newer than WPA2, even when WPA2 is offered too. The installer patches `/usr/sbin/wifid` so that it picks the newest login it knows instead ([`src/patch_wifi.py`](src/patch_wifi.py)). This is checked on Apple's code in an emulator (`tools/test_wifi.py`), not yet on a phone.
+iOS 6 refuses a network as soon as it offers a kind of login newer than WPA2, even when WPA2 is offered too. The installer patches `/usr/sbin/wifid` so that it picks the newest login it knows instead ([`src/patch_wifi.py`](src/patch_wifi.py)). This is checked on Apple's code in an emulator (`tools/test_wifi.py`), and works on an iPhone 6.
 
 | Router setting | Works |
 | --- | --- |
@@ -95,6 +95,8 @@ iOS 6 refuses a network as soon as it offers a kind of login newer than WPA2, ev
 | 6GHz | No. The iPhone 6 has 2.4GHz and 5GHz only |
 
 If your router is set to WPA3 only, choose the mixed mode, or turn on a guest network with WPA2.
+
+Other iPhones, iPads and iPods with a jailbroken iOS 6 can have the same as a tweak, Wi-Fi Fix for iOS 6 ([`src/wifi`](src/wifi)). DoubleSix does not need it.
 
 ## License
 
