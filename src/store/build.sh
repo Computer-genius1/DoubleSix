@@ -1,0 +1,23 @@
+#!/bin/bash
+# build.sh: makes out/com.doublesix.appstorefix_*.deb on a Mac with Xcode: AppStoreFix by Victor Lobe (MIT), changed by apple-only.patch to use Apple's servers only.
+set -euo pipefail; cd "$(dirname "$0")"; W=$PWD/work; D=$W/deb; T=$D/Library/MobileSubstrate/DynamicLibraries; rm -rf ./work ./out; mkdir -p "$W/o" "$W/src" "$W/logos" "$W/stubs" "$W/inc" "$T" "$D/DEBIAN" "$D/Library/PreferenceLoader/Preferences" out
+# git checks what it gets against the commit's own number
+get() { git -C "$W/$1" init -q; git -C "$W/$1" fetch -q --depth 1 "https://github.com/$2" "$3"; git -C "$W/$1" checkout -q FETCH_HEAD; }
+get src victorlobe/AppStoreFix-Tweak d9f485f483990927d581f7c2893f932a12be97df
+get logos theos/logos 3cd67a7b7decac9466181dc195ec3c2212855f15
+git -C "$W/src" apply "$PWD/apple-only.patch"; S=$W/src
+# the parts that decide whom to trust, tried on this Mac
+xcrun clang -fobjc-arc -w -I"$S" -framework Foundation -o "$W/test" test_bag.m "$S/ASFXStoreCompatibility.m"; "$W/test"
+printf '#include <objc/runtime.h>\n#include <objc/message.h>\nvoid MSHookFunction(void *, void *, void **);\nvoid MSHookMessageEx(Class, SEL, IMP, IMP *);\n' > "$W/inc/substrate.h"
+perl "$W/logos/bin/logos.pl" "$S/Tweak.x" > "$S/Tweak.m"
+SDK=$(xcrun --sdk iphoneos --show-sdk-path); O=()
+for f in Tweak ASFXBootstrapBridge ASFXLoginRelay ASFXStoreCompatibility ASFXLog; do
+    xcrun clang -target armv7s-apple-ios6.0 -marm -isysroot "$SDK" -Wno-incompatible-sysroot -Os -fobjc-arc -fblocks -fno-stack-protector -ffile-prefix-map="$W"=. -w -I"$W/inc" -I"$S" -DASFX_VERSION="\"$(sed -n 's/^Version: //p' control)\"" -c "$S/$f.m" -o "$W/o/$f.o"; O+=("$W/o/$f.o"); done
+NM="xcrun nm" python3 -I ../web/stub.py armv7s "$(IFS=,; echo "${O[*]}")" "$W/stubs"
+xcrun ld -dylib -arch armv7s -platform_version ios 6.0 6.0 -bind_at_load -install_name /Library/MobileSubstrate/DynamicLibraries/DoubleSixStore.dylib -o "$T/DoubleSixStore.dylib" "${O[@]}" "$W"/stubs/*.tbd
+codesign -f -s - "$T/DoubleSixStore.dylib"; cp filter.plist "$T/DoubleSixStore.plist"; cp settings.plist "$D/Library/PreferenceLoader/Preferences/DoubleSixStore.plist"
+cp control "$D/DEBIAN/"; cp postinst "$D/DEBIAN/"; cp postinst "$D/DEBIAN/postrm"; mkdir -p "$D/usr/share/doc/com.doublesix.appstorefix"; cp licence.txt "$D/usr/share/doc/com.doublesix.appstorefix/"
+find "$D" -type d -exec chmod 755 {} +; find "$D" -type f -exec chmod 644 {} +; chmod 755 "$D/DEBIAN/postinst" "$D/DEBIAN/postrm" "$T/DoubleSixStore.dylib"
+if grep -rlF "$W" "$D"; then echo "names the builder's folder"; exit 1; fi
+if grep -raE '160\.251\.|/etc/hosts' "$D"; then echo "still uses the other server"; exit 1; fi
+python3 -I ../web/deb.py "$D" "out/com.doublesix.appstorefix_$(sed -n 's/^Version: //p' control | tr '~' -)_iphoneos-arm.deb"
