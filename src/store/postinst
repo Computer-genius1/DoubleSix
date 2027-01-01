@@ -7,5 +7,5 @@ for p in AppStore MobileStore Podcasts iBooks; do killall -9 "$p" 2>/dev/null; d
 chown root:wheel "$J"; chmod 644 "$J"   # launchd wants it so
 n=$(grep -c 'itunesstored.*loaded DoubleSixStore' "$L" 2>/dev/null); launchctl unload "$J" 2>/dev/null; killall -9 itunesstored 2>/dev/null; launchctl load "$J"; launchctl start com.apple.itunesstored
 i=0; while [ $i -lt 8 ]; do sleep 1; i=$((i+1)); m=$(grep -c 'itunesstored.*loaded DoubleSixStore' "$L" 2>/dev/null); [ "${m:-0}" -gt "${n:-0}" ] && break; done
-if [ "${m:-0}" -gt "${n:-0}" ]; then echo "App Store Fix: WORKING in the Store's service"; else echo "App Store Fix: NOT LOADED in the Store's service. Restart the phone with Just Boot, then look again"; fi
+if [ "${m:-0}" -gt "${n:-0}" ]; then echo "App Store Fix: LOADED in the Store's service"; else echo "App Store Fix: NOT LOADED in the Store's service. Restart the phone with Just Boot, then look again"; fi
 exit 0
