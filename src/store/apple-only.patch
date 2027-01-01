@@ -171,10 +171,59 @@ index 896b853..cefcaab 100644
 +    return result;
  }
 diff --git a/Tweak.x b/Tweak.x
-index 79407d7..b7c30ac 100644
+index 79407d7..dc6a7b3 100644
 --- a/Tweak.x
 +++ b/Tweak.x
-@@ -302,17 +302,37 @@ static void ASFXLogPageResponse(NSURLResponse *response) {
+@@ -8,6 +8,40 @@
+ #import "ASFXStoreCompatibility.h"
+ 
+ 
++// DoubleSix: Apple's servers use certificates of DigiCert's roots of August 2013, which iOS 6.1.4 is too old to know. Only when iOS does not trust a server is it
++// asked again with these two roots added. Names, dates and signatures are checked as before, and only the Store's programs load this.
++#import "roots.h"
++static NSString *const ASFXBagCertificateKey = @"com.doublesix.appstorefix.bag-certificate";
++static OSStatus (*ASFXOriginalTrustEvaluate)(SecTrustRef trust, SecTrustResultType *result);
++
++static NSArray *ASFXRoots(void) {
++    static NSArray *roots = nil;
++    static dispatch_once_t once;
++    dispatch_once(&once, ^{
++        NSMutableArray *list = [NSMutableArray array];
++        NSData *data[] = {[NSData dataWithBytes:g2_der length:g2_der_len], [NSData dataWithBytes:g3_der length:g3_der_len]};
++        for (int i = 0; i < 2; i++) {
++            SecCertificateRef certificate = SecCertificateCreateWithData(NULL, (__bridge CFDataRef)data[i]);
++            if (certificate != NULL) [list addObject:(__bridge_transfer id)certificate];
++        }
++        roots = list;
++    });
++    return roots;
++}
++
++static OSStatus ASFXTrustEvaluate(SecTrustRef trust, SecTrustResultType *result) {
++    OSStatus status = ASFXOriginalTrustEvaluate(trust, result);
++    if (status != errSecSuccess || trust == NULL || result == NULL || *result != kSecTrustResultRecoverableTrustFailure) return status;
++    if ([[[NSThread currentThread] threadDictionary] objectForKey:ASFXBagCertificateKey] != nil) return status;   // not a server: has to be signed by the Store's own root
++    SecTrustSetAnchorCertificates(trust, (__bridge CFArrayRef)ASFXRoots());
++    SecTrustSetAnchorCertificatesOnly(trust, false);
++    status = ASFXOriginalTrustEvaluate(trust, result);
++    NSString *name = nil;
++    if (SecTrustGetCertificateCount(trust) > 0) name = (__bridge_transfer NSString *)SecCertificateCopySubjectSummary(SecTrustGetCertificateAtIndex(trust, 0));
++    ASFXLog(@"certificate of %@ with DigiCert's newer roots: status=%d result=%d", name, (int)status, (int)*result);
++    return status;
++}
++
+ static OSStatus (*ASFXOriginalSSLHandshake)(SSLContextRef context);
+ 
+ static OSStatus ASFXSSLHandshake(SSLContextRef context) {
+@@ -83,6 +117,7 @@ static NSURLRequest *ASFXFinalRewrite(NSURLRequest *request) {
+     [ASFXBootstrapBridge install];
+     [ASFXLoginRelay install];
+     ASFXInstallDebugLog();
++    MSHookFunction((void *)SecTrustEvaluate, (void *)ASFXTrustEvaluate, (void **)&ASFXOriginalTrustEvaluate);
+     MSHookFunction((void *)SSLHandshake,
+                    (void *)ASFXSSLHandshake,
+                    (void **)&ASFXOriginalSSLHandshake);
+@@ -302,21 +337,53 @@ static void ASFXLogPageResponse(NSURLResponse *response) {
  
  %end
  
@@ -190,7 +239,20 @@ index 79407d7..b7c30ac 100644
 -        return YES;
 -    }
 +static NSString *const ASFXBagSourceKey = @"com.doublesix.appstorefix.bag-source";
+ 
++%hook ISCertificate
 +
++- (BOOL)isValid {
++    NSMutableDictionary *thread = [[NSThread currentThread] threadDictionary];
++    [thread setObject:@"1" forKey:ASFXBagCertificateKey];
+     BOOL valid = %orig;
+-    ASFXDebugLog(@"signature check: %@", valid ? @"valid" : @"invalid");
++    [thread removeObjectForKey:ASFXBagCertificateKey];
+     return valid;
+ }
+ 
+ %end
+ 
 +%hook ISLoadURLBagOperation
 +
 +- (void)operation:(id)operation finishedWithOutput:(id)output {
@@ -200,10 +262,7 @@ index 79407d7..b7c30ac 100644
 +    %orig;
 +    [thread removeObjectForKey:ASFXBagSourceKey];
 +}
- 
--    BOOL valid = %orig;
--    ASFXDebugLog(@"signature check: %@", valid ? @"valid" : @"invalid");
--    return valid;
++
 +%end
 +
 +%hook ISURLBag
@@ -218,6 +277,10 @@ index 79407d7..b7c30ac 100644
 +    ASFXLog(@"Store URL bag accepted from %@", [source host]);
 +    [self _setDictionary:bag];
 +    return YES;
- }
++}
++
++%end
++
+ %hook SUSectionsResponse
  
- %end
+ - (id)_newSectionsFromDictionary:(NSDictionary *)dictionary {

@@ -6,6 +6,9 @@ get() { git -C "$W/$1" init -q; git -C "$W/$1" fetch -q --depth 1 "https://githu
 get src victorlobe/AppStoreFix-Tweak d9f485f483990927d581f7c2893f932a12be97df
 get logos theos/logos 3cd67a7b7decac9466181dc195ec3c2212855f15
 git -C "$W/src" apply "$PWD/apple-only.patch"; S=$W/src
+# DigiCert's roots, checked against the fingerprints DigiCert publishes
+echo "cb3ccbb76031e5e0138f8dd39a23f9de47ffc35e43c1144cea27d46a5ab1cb5f  roots/g2.der
+31ad6648f8104138c738f39ea4320133393e3a18cc02296ef97c2ac9ef6731d0  roots/g3.der" | shasum -a 256 -c --quiet; (cd roots; xxd -i g2.der; xxd -i g3.der) | sed 's/^unsigned/static const unsigned/' > "$S/roots.h"
 # the parts that decide whom to trust, tried on this Mac
 xcrun clang -fobjc-arc -w -I"$S" -framework Foundation -o "$W/test" test_bag.m "$S/ASFXStoreCompatibility.m"; "$W/test"
 printf '#include <objc/runtime.h>\n#include <objc/message.h>\nvoid MSHookFunction(void *, void *, void **);\nvoid MSHookMessageEx(Class, SEL, IMP, IMP *);\n' > "$W/inc/substrate.h"
