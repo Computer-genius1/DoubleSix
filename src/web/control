@@ -1,6 +1,6 @@
 Package: com.doublesix.web
 Name: DoubleSix Web (beta)
-Version: 1.1~beta1
+Version: 1.1~beta2
 Architecture: iphoneos-arm
 Depends: firmware (= 6.1.4), cy+model.iphone (= 7.2)
 Section: Applications

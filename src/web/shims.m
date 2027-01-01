@@ -24,6 +24,8 @@ static BOOL no(id s, SEL c) { return 0; }
 static BOOL yes(id s, SEL c) { return 1; }
 static id nil_(id s, SEL c) { return 0; }
 static void nothing(id s, SEL c) {}
+static id none(id s, SEL c) { return [(id)objc_getClass("NSArray") performSelector:sel_registerName("array")]; }
+static id itself(id s, SEL c) { return s; }
 void shims(void) {
     set = [NSMutableDictionary new]; reg = [NSMutableDictionary new];
 #define P(s, f) put("_CFXPreferences", s, (IMP)f, 0)
@@ -37,4 +39,9 @@ void shims(void) {
     dlopen("/System/Library/Frameworks/NetworkExtension.framework/NetworkExtension", RTLD_NOW); put("NEFilterSource", "filterRequired", (IMP)no, 1);   // no content filter
     dlopen("/System/Library/PrivateFrameworks/WebContentAnalysis.framework/WebContentAnalysis", RTLD_NOW); put("WebFilterEvaluator", "isManagedSession", (IMP)no, 1);
     put("NSLocale", "systemLanguages", (IMP)langs, 1);   // its list is not in iOS 6
+    // Videos and sounds: iOS 10's ask the media service, which iOS 6 does not have, and wait 6 s for it each time. There is no playing then; a video shows its still picture.
+    dlopen("/System/Library/PrivateFrameworks/Celestial.framework/Celestial", RTLD_NOW); put("AVSystemController", "sharedAVSystemController", (IMP)nil_, 1);
+    put("WebMediaSessionHelper", "initWithCallback:", (IMP)itself, 0); put("WebMediaSessionHelper", "allocateVolumeView", (IMP)nothing, 0); put("WebMediaSessionHelper", "hasWirelessTargetsAvailable", (IMP)no, 0);
+    put("WebMediaSessionHelper", "startMonitoringAirPlayRoutes", (IMP)nothing, 0); put("WebMediaSessionHelper", "stopMonitoringAirPlayRoutes", (IMP)nothing, 0);
+    dlopen("/System/Library/Frameworks/AVFoundation.framework/AVFoundation", RTLD_NOW); put("AVURLAsset", "audiovisualMIMETypes", (IMP)none, 1); put("AVURLAsset", "audiovisualTypes", (IMP)none, 1); put("AVURLAsset", "initWithURL:options:", (IMP)nil_, 0);
 }
