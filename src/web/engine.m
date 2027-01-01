@@ -15,7 +15,7 @@
 - (id)initWithFrame:(CGRect)r; - (void)setContentView:(id)v; - (id)initWithFrame:(CGRect)r frameName:(NSString *)n groupName:(NSString *)g; - (void)setPreferences:(id)p; - (void)setFrameLoadDelegate:(id)d; - (void)setUIDelegate:(id)d; - (void)setPolicyDelegate:(id)d; - (void)setCustomUserAgent:(NSString *)s; - (void)setFrame:(CGRect)r;
 - (id)mainFrame; - (void)loadRequest:(id)q; - (void)loadHTMLString:(NSString *)s baseURL:(id)u; - (NSString *)stringByEvaluatingJavaScriptFromString:(NSString *)s; - (BOOL)goBack; - (BOOL)goForward; - (BOOL)canGoBack; - (BOOL)canGoForward; - (void)reload:(id)s; - (void)stopLoading:(id)s; - (NSString *)mainFrameURL; - (NSString *)mainFrameTitle;
 - (void)displayRectIgnoringOpacity:(CGRect)r inContext:(CGContextRef)c; - (void)layoutIfNeeded; + (id)URLWithString:(NSString *)s; + (id)requestWithURL:(id)u; - (NSInteger)code; - (NSString *)localizedDescription; - (void)use; - (id)userInfo;
-- (id)initWithMouseEventType:(int)t timeStamp:(double)s location:(CGPoint)p; - (void)sendEventSynchronously:(id)e; - (void)makeKeyWindow; - (id)frameView; - (id)documentView; - (id)superview; - (void)setActualScrollPosition:(CGPoint)p; - (void)scrollPoint:(CGPoint)p; - (CGRect)documentVisibleRect; - (CGRect)frame; - (CGRect)bounds; - (void)setDelegate:(id)d; + (void)empty; - (void)setScreenScale:(CGFloat)s; - (void)setActive:(BOOL)a; - (void)setVisible:(BOOL)v;
+- (id)initWithMouseEventType:(int)t timeStamp:(double)s location:(CGPoint)p; - (void)sendEventSynchronously:(id)e; - (void)makeKeyWindow; - (id)frameView; - (id)documentView; - (id)superview; - (void)setActualScrollPosition:(CGPoint)p; - (void)scrollPoint:(CGPoint)p; - (CGRect)documentVisibleRect; - (CGRect)frame; - (CGRect)bounds; - (void)setDelegate:(id)d; + (void)emptyInMemoryResources; - (void)setScreenScale:(CGFloat)s; - (void)setActive:(BOOL)a; - (void)setVisible:(BOOL)v;
 @end
 char cadir[1024]; static int sock; static id win, view, delegate; static uint8_t *fb; static int vw = 320, vh = 416, px = 2, sx, sy, dirty, busy, loading, redraws; static volatile int paused; static double lastpage; static char home[];
 static int wr(const void *p, size_t n) { const char *b = p; while (n) { ssize_t k = write(sock, b, n); if (k <= 0) { say("the app is gone"); _exit(0); } b += k; n -= k; } return 0; }
@@ -69,7 +69,7 @@ static void handle(Msg *m, char *s) {
         case M_SCROLL: { stage = "scrolling"; if (sx == m->a && sy == m->b) break; scrollto(m->a, m->b); break; }
         case M_TAP: stage = "a tap"; mouse(2, m->a, m->b); mouse(0, m->a, m->b); mouse(1, m->a, m->b); dirty = 1; lastpage = 0; break;
         case M_SHOWN: busy = 0; break;
-        case M_MEMORY: stage = "freeing memory"; say("memory is low"); [C("WebCache") empty]; [C("WebView") performSelector:sel_registerName("_handleMemoryWarning")]; break;
+        case M_MEMORY: stage = "freeing memory"; say("memory is low"); [C("WebCache") emptyInMemoryResources]; [C("WebView") performSelector:sel_registerName("_handleMemoryWarning")]; break;
     }
 }
 static void *reader(void *x) {
