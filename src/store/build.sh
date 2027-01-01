@@ -15,6 +15,9 @@ for f in Tweak ASFXBootstrapBridge ASFXLoginRelay ASFXStoreCompatibility ASFXLog
     xcrun clang -target armv7s-apple-ios6.0 -marm -isysroot "$SDK" -Wno-incompatible-sysroot -Os -fobjc-arc -fblocks -fno-stack-protector -ffile-prefix-map="$W"=. -w -I"$W/inc" -I"$S" -DASFX_VERSION="\"$(sed -n 's/^Version: //p' control)\"" -c "$S/$f.m" -o "$W/o/$f.o"; O+=("$W/o/$f.o"); done
 NM="xcrun nm" python3 -I ../web/stub.py armv7s "$(IFS=,; echo "${O[*]}")" "$W/stubs"
 xcrun ld -dylib -arch armv7s -platform_version ios 6.0 6.0 -bind_at_load -install_name /Library/MobileSubstrate/DynamicLibraries/DoubleSixStore.dylib -o "$T/DoubleSixStore.dylib" "${O[@]}" "$W"/stubs/*.tbd
+# where iOS 6.1.4 has these, looked up in its own libraries; with one in the wrong place iOS does not load the tweak
+for x in "Foundation _OBJC_CLASS_\$_NSCharacterSet" "Foundation _OBJC_CLASS_\$_NSError" "Foundation _OBJC_CLASS_\$_NSNumber" "Foundation _OBJC_CLASS_\$_NSURLConnection" "libobjc ___objc_personality_v0"; do
+    if grep -lF "'${x#* }'" "$W"/stubs/*.tbd | grep -v "${x% *}\|objc.tbd"; then echo "wrong library: $x"; exit 1; fi; done
 codesign -f -s - "$T/DoubleSixStore.dylib"; cp filter.plist "$T/DoubleSixStore.plist"; cp settings.plist "$D/Library/PreferenceLoader/Preferences/DoubleSixStore.plist"
 cp control "$D/DEBIAN/"; cp postinst "$D/DEBIAN/"; cp postinst "$D/DEBIAN/postrm"; mkdir -p "$D/usr/share/doc/com.doublesix.appstorefix"; cp licence.txt "$D/usr/share/doc/com.doublesix.appstorefix/"
 find "$D" -type d -exec chmod 755 {} +; find "$D" -type f -exec chmod 644 {} +; chmod 755 "$D/DEBIAN/postinst" "$D/DEBIAN/postrm" "$T/DoubleSixStore.dylib"
