@@ -226,6 +226,16 @@ stage() {   # what the phone runs now: dfu, ibss, recovery or nothing. iBSS also
     case "$q" in *"MODE: Recovery"*) echo recovery;; *"MODE: DFU"*"SRTG: N/A"*|*"SRTG: N/A"*"MODE: DFU"*) echo ibss;; *"MODE: DFU"*) echo dfu;; esac
 }
 wait_stage() { local i; for i in $(seq 1 "$2"); do [ "$(stage)" != "$1" ] || return 0; sleep 1; done; echo "the phone did not get to $1"; return 1; }
+# The exploit ends with a reset: the phone leaves USB for a moment. irecovery only waits 6 seconds for it, which is too short for some Macs, ports and cables.
+back_in_dfu() {
+    local i
+    for i in 1 2 3 4 5 6 7 8; do   # about a minute when it stays away
+        [ "$(stage)" != dfu ] || return 0
+        [ "$i" != 2 ] || echo "The phone is not back on USB yet. Unplug the cable and plug it in again. Do not press any buttons."
+        sleep 1
+    done
+    echo "The phone did not come back on USB after the exploit"; return 1
+}
 send() { echo "-> $1"; IRECOVERY -f "$2"; }   # label, file
 # Sends iBSS + iBEC from a folder. A phone that already runs iBSS goes on from there: gaster would wait forever for it.
 # These are called from an "if", where set -e is off, so every step passes its own failure on.
@@ -233,6 +243,7 @@ load_iboot() {
     if [ "$(stage)" != ibss ]; then
         echo "-> exploit"
         { perl -e 'alarm 60; exec @ARGV' "$RD/Darwin/gaster" pwn && GASTER reset; } > "$WORK/gaster.log" 2>&1 || { tail -3 "$WORK/gaster.log"; return 1; }
+        back_in_dfu || return 1
         send "iBSS" "$1/iBSS.img4" && wait_stage ibss 30 || return 1
     fi
     send "iBEC" "$1/iBEC.img4" && wait_stage recovery 90
