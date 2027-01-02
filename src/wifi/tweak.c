@@ -1,7 +1,7 @@
-/* Wi-Fi Fix for iOS 6. GPL-2.0-or-later, see LICENSE.
+/* Wi-Fi Fix for iOS 6 and 7. GPL-2.0-or-later, see LICENSE.
  * A network lists the logins ("AKMs") it takes: 1 = 802.1X, 2 = password (WPA2), 3 and 4 = the same with 802.11r, 5 and 6 = with SHA-256, 8 = WPA3.
- * iOS 6 knows 1 to 4, but its Wi-Fi service, wifid, takes the highest number there is. A WPA2/WPA3 network says {2, 8}: wifid picks 8, does not know it and gives up.
- * This is loaded into wifid and takes out of each list what iOS 6 does not know, as wifid stores it. A list without any login it knows stays as it is: refused, as before.
+ * iOS 6 and 7 know 1 to 4, but its Wi-Fi service, wifid, takes the highest number there is. A WPA2/WPA3 network says {2, 8}: wifid picks 8, does not know it and gives up.
+ * This is loaded into wifid and takes out of each list what they do not know, as wifid stores it. A list without any login it knows stays as it is: refused, as before.
  * The way in is wifid's own pointers to CoreFoundation's CFDictionarySetValue and CFDictionaryAddValue: no address of a certain iOS version, and no other program's calls. */
 #include <CoreFoundation/CoreFoundation.h>
 #include <mach-o/dyld.h>
