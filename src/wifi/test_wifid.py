@@ -136,8 +136,8 @@ class Phone:
         elif f == "CFEqual": r = int(a[0] == a[1] or a[0] not in O and a[1] not in O and s.key(a[0]) == s.key(a[1]))
         elif f == "memset": u.mem_write(a[0], bytes([a[1] & 255]) * a[2]); r = a[0]
         elif f == "bzero": u.mem_write(a[0], bytes(a[1]))
-        elif f == "ioctl":
-            t, _, n = struct.unpack("<3I", u.mem_read(a[2] + 16, 12)); p = s.word(a[2] + (32 if s.w else 28)); assert t == 20, t; s.sent = bytes(u.mem_read(p, n)); u.emu_stop(); return
+        elif f == "ioctl":       # 64-bit: its last argument is on the stack
+            q = s.word(u.reg_read(UC_ARM64_REG_SP)) if s.w else a[2]; t, _, n = struct.unpack("<3I", u.mem_read(q + 16, 12)); p = s.word(q + (32 if s.w else 28)); assert t == 20, t; s.sent = bytes(u.mem_read(p, n)); u.emu_stop(); return
         elif f == "_dyld_get_image_header": r = s.head
         elif f == "_dyld_get_image_name": r = HEAP
         elif f == "strrchr": t = s.text(a[0]).rfind(bytes([i32])); r = a[0] + t if t >= 0 else 0
